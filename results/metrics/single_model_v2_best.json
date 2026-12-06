@@ -1,0 +1,16 @@
+{
+  "checkpoint": "outputs/v2_bce_ema/best.pt",
+  "score": 0.78,
+  "contain": 0.8,
+  "merge_gap": 2,
+  "core": 0.4083,
+  "official": 0.3993,
+  "tp": 932,
+  "fp": 530,
+  "fn": 661,
+  "frag": 14,
+  "merge": 5,
+  "instances": 1208,
+  "images": 178,
+  "overlap": 0
+}

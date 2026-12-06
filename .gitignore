@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+.ipynb_checkpoints/
+
+# Data, caches, weights and run outputs
+MAGFiLO_1.0_Kaggle_2026/
+data/disk_cache/
+weights/
+weights_scratch/
+outputs/
+*.pt
+*.pth
+/submission*.csv

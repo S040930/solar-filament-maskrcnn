@@ -1,0 +1,46 @@
+{
+  "features": [
+    "score",
+    "n_tags",
+    "n_members",
+    "rank",
+    "n_inst",
+    "area",
+    "area_frac",
+    "w",
+    "h",
+    "aspect",
+    "fill",
+    "perimeter",
+    "compactness",
+    "ncomp",
+    "solidity",
+    "rho",
+    "mean_in",
+    "std_in",
+    "mean_ring",
+    "contrast"
+  ],
+  "best": {
+    "mode": "clf_or",
+    "thr": 0.6,
+    "tp": 1034,
+    "fp": 416,
+    "fn": 565,
+    "frag": 6,
+    "merge": 12,
+    "core": 0.4635,
+    "official": 0.4546
+  },
+  "baseline": {
+    "mode": "baseline",
+    "thr": 0.0,
+    "tp": 996,
+    "fp": 373,
+    "fn": 601,
+    "frag": 6,
+    "merge": 12,
+    "core": 0.4597,
+    "official": 0.4505
+  }
+}

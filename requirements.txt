@@ -1,0 +1,10 @@
+numpy>=1.24
+opencv-python-headless>=4.8
+pycocotools>=2.0.7
+torch>=2.4
+torchvision>=0.19
+tqdm>=4.66
+
+# Optional: 8-bit AdamW used by the reference training recipe (CUDA only).
+# The training script falls back to torch.optim.AdamW if it is unavailable.
+# bitsandbytes>=0.43

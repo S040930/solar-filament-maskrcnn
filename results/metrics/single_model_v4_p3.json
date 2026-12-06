@@ -1,0 +1,18 @@
+{
+  "checkpoint": "outputs/v4_flat_bce/best.pt",
+  "mask_level": "p3",
+  "rpn_test": 2000,
+  "score": 0.78,
+  "contain": 0.8,
+  "merge_gap": 2,
+  "core": 0.4351,
+  "official": 0.4194,
+  "tp": 1058,
+  "fp": 560,
+  "fn": 549,
+  "frag": 18,
+  "merge": 16,
+  "instances": 1242,
+  "images": 178,
+  "overlap": 0
+}

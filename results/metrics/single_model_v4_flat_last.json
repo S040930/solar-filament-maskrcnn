@@ -1,0 +1,16 @@
+{
+  "checkpoint": "outputs/v4_flat_bce/last.pt",
+  "score": 0.78,
+  "contain": 0.8,
+  "merge_gap": 2,
+  "core": 0.4168,
+  "official": 0.4038,
+  "tp": 1027,
+  "fp": 632,
+  "fn": 580,
+  "frag": 13,
+  "merge": 16,
+  "instances": 1250,
+  "images": 178,
+  "overlap": 0
+}
