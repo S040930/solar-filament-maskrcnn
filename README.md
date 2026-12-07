@@ -100,9 +100,34 @@ results/
 ├── metrics/               # JSON logs for every table above
 ├── submissions/           # reference submission CSVs
 └── split.json             # exact train/val file names (seed 42)
+weights/                   # reference checkpoints (Git LFS)
+├── v4_best.pt             # R50-FPN
+└── v5_best.pt             # R50-FPN-v2
+tests/test_core.py         # RLE / metric / fusion / submission tests
 docs/experiments.md        # detailed Chinese experiment log
 data/README.md             # dataset layout and statistics
 ```
+
+## Trained weights
+
+The two checkpoints used for the reference submission are stored in `weights/`
+with **Git LFS**:
+
+| file | model | size | sha256 |
+|---|---|---:|---|
+| `weights/v4_best.pt` | R50-FPN (code tag `v4`) | 168 MiB | `32a15ac430eb5fe7efb425852e98d743b92ae31c1183686af0ab3fc6dcdefeeb` |
+| `weights/v5_best.pt` | R50-FPN-v2 (code tag `v5`) | 175 MiB | `70baffa0a00d810fc16b79485aa94d3249107b984765296776c65037604861ce` |
+
+If you cloned without Git LFS, these paths contain small pointer files. Install
+`git-lfs` and run:
+
+```bash
+git lfs install
+git lfs pull
+```
+
+The two files are enough for `scripts/predict.py`; the `*_ema.pt` / `*_last.pt`
+checkpoints are not needed for the reference submission.
 
 ## Quick start
 
@@ -233,7 +258,7 @@ is kept as a known-good cross-check of the package.
 
 ## License and data
 
-Code is released under the MIT License.  The MAGFiLO dataset is not included;
-please obtain it from the competition page and follow its terms.  The trained
-checkpoints (~170 MB each) are not stored in Git; train them with
-`scripts/train.py`.
+Code and the two reference checkpoints are released under the MIT License.
+The MAGFiLO dataset is not included; please obtain it from the competition page
+and follow its terms.  EMA / last checkpoints are not included; train them with
+`scripts/train.py` if you need to resume.
