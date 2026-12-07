@@ -3,6 +3,11 @@
 本文档记录 2026 年 11 月在 MAGFiLO 1.0 Kaggle 2026 数据集上的完整实验过程。
 代码是整理后的可复现版本；所有数字都来自当时的验证集日志和留存的 JSON。
 
+> **命名说明**：`v2` / `v3` / `v4` / `v5` 是训练实验的编号，不是模型或数据集
+> 版本。`v4` 的模型是 **R50-FPN**，`v5` 的模型是 **R50-FPN-v2**；`p3` 表示
+> mask head 只用 P2/P3 层；`mt1` / `mt2` 表示融合的 `min_tags`；`fb` 表示
+> empty-image fallback。`V0`–`V9`（第 9 节）是后处理变体编号，与模型无关。
+
 ## 1. 任务与数据
 
 任务：在全日面 Hα 图像中做**太阳暗条（filament）实例分割**，输出每个实例的
@@ -103,10 +108,10 @@ core 0.4083，v4 flat 0.4307）。两者 backbone 不同，这组数字只能作
 
 | 配置 | TP | FP | FN | core | official |
 |---|---:|---:|---:|---:|---:|
-| v2（R50-FPN-v2） | 932 | 530 | 661 | 0.4083 | 0.3993 |
-| v4 best（flat） | 1048 | 567 | 559 | 0.4307 | 0.4133 |
-| v4 last（flat） | 1027 | 632 | 580 | 0.4168 | 0.4038 |
-| v4 best + p3 mask head | 1058 | 560 | 549 | 0.4351 | 0.4194 |
+| 早期 R50-FPN-v2（实验 v2） | 932 | 530 | 661 | 0.4083 | 0.3993 |
+| R50-FPN best（v4，flat） | 1048 | 567 | 559 | 0.4307 | 0.4133 |
+| R50-FPN last（v4，flat） | 1027 | 632 | 580 | 0.4168 | 0.4038 |
+| R50-FPN best + p3 mask head | 1058 | 560 | 549 | 0.4351 | 0.4194 |
 
 p3 mask head 在权重不变、只改推理期 RoI 特征层的情况下 +0.004 core；说明
 细暗条的掩膜质量确实受 stride 影响。`last` 比 `best` 低 0.014 core，说明
@@ -164,7 +169,8 @@ score 扫描（min_tags=1）：
 | 0.60 | 1072 | 1067 | 534 | 0.3864 | 0.3767 |
 
 min_tags=2 时 0.74 和 0.78 基本持平（core 0.4596 / 0.4490 vs 0.4597 / 0.4505），
-0.74 的测试提交（`submission_v4v5_tta_074.csv`）留作公榜 A/B，但最终提交用
+score=0.74 的测试提交（未入库，原文件名 `submission_v4v5_tta_074.csv`）留作
+公榜 A/B，但最终提交用
 0.78。
 
 其它后处理消融（均未超过上述配置）：
@@ -177,13 +183,14 @@ min_tags=2 时 0.74 和 0.78 基本持平（core 0.4596 / 0.4490 vs 0.4597 / 0.4
 | pmax / meanp28 过滤（U-Net 后处理） | 无收益；Mask R-CNN 的 pmax 几乎饱和，TP/FP 分布重叠 |
 | disk mask 约束 | 无收益；TP/FP 掩膜在日面外均为 0% |
 
-参考提交 `results/submissions/submission_v4v5_tta_mt2_fb.csv`：
+参考提交 `results/submissions/submission_best.csv`（原
+`submission_v4v5_tta_mt2_fb.csv`）：
 **1075 行 / 178 图 / overlap 0**。180 张测试图中有 2 张没有预测
 （20200310113230Ch、20211214174010Mh），空图不写行是允许的。
 
 ## 8. 错误归因（v4 p3，139 图）
 
-`results/metrics/error_attribution_v4_p3.json`。基线 1055 TP / 563 FP / 552 FN，
+`results/metrics/error_attribution_r50fpn_p3.json`。基线 1055 TP / 563 FP / 552 FN，
 core 0.4340 / official 0.4193，frag 14，merge 18。
 
 FN 分桶：
@@ -296,7 +303,8 @@ contain 的合理代价，不是 bug。吞并率（一个 FP 覆盖 ≥2 条 GT�
 - FP 分类器版本（最佳本地分数）：SQ 0.684、RQ 0.678、PQ 0.4635，两项都高于
   第二标注者；
   瓶颈是**标注共识（实例身份）**，不是掩膜质量。
-- 公榜：`submission_v4v5_tta_mt2_fb.csv` 提交时 public LB **0.38**（此前约
+- 公榜：`submission_best.csv`（原 `submission_v4v5_tta_mt2_fb.csv`）提交时
+  public LB **0.38**（此前约
   0.37）。本地 official 0.4505，差距约 −0.07；本地代理偏乐观，但排序仍可用。
 - 82% 的 FN 只出现在一套标注里（cons=1），进一步说明剩余误差很大一部分是
   标注版本差异。

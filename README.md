@@ -10,19 +10,40 @@ ablations are included.
 这是一个**太阳暗条实例分割**项目的整理版：Mask R-CNN + 临边校正 + 4 向 TTA +
 双模型掩膜融合。代码、训练/推理脚本、验证结果、错误归因和参考提交都在仓库里。
 
+**一句话**：先把日面做临边校正，再用两个 Mask R-CNN（R50-FPN 和 R50-FPN-v2）
+各跑 4 个视角，最后把 8 组掩膜投票融合成提交。
+
+## 先看这里：名字对照
+
+这个项目只有**两个模型**。`v4` / `v5` 是实验迭代时的编号（第 4、5 次训练），
+不是模型版本，也不是数据集版本。代码里保留这两个 tag，是因为 checkpoint 和
+TTA 缓存的 meta 记录了它们；README 和结果文件用描述性名字。
+
+| 名称 | 是什么 |
+|---|---|
+| **R50-FPN**（代码 tag `v4`） | torchvision Mask R-CNN，ResNet-50 FPN，COCO v1 权重 |
+| **R50-FPN-v2**（代码 tag `v5`） | torchvision Mask R-CNN，ResNet-50 FPN v2，COCO v2 权重 |
+| `p3` | mask head 只用 FPN 的 P2/P3 层（stride 4/8），不是第三个模型 |
+| 4-view TTA | 原图、水平翻转、180° 旋转、垂直翻转，共 4 个视角 |
+| `min_tags=2`（旧缩写 `mt2`） | 融合时一个实例必须同时被两个模型检测到 |
+| `fallback=0.60`（旧缩写 `fb`） | 一张图没有任何 ≥0.78 的实例时，退回保留 ≥0.60 的 |
+| `core` / `official` | 本地 PQ 代理指标；official 额外扣碎片/过合并 |
+
+下面的命令、权重文件名（`weights/v4_best.pt` / `weights/v5_best.pt`）和
+TTA 缓存 key 仍沿用代码 tag：`v4` = R50-FPN，`v5` = R50-FPN-v2。
+
 ## Results
 
 139-image date-grouped validation split, record-mode PQ proxy:
 
 | pipeline | TP | FP | FN | core | official |
 |---|---:|---:|---:|---:|---:|
-| Mask R-CNN R50-FPN-v2 (v2) | 932 | 530 | 661 | 0.4083 | 0.3993 |
-| R50-FPN, flat input (v4) | 1048 | 567 | 559 | 0.4307 | 0.4133 |
-| v4 + P2/P3 mask head | 1058 | 560 | 549 | 0.4351 | 0.4194 |
-| v4 + 4-view TTA | – | – | – | 0.4418 | 0.4288 |
-| v5 (R50-FPN-v2) + 4-view TTA | – | – | – | 0.4415 | 0.4319 |
-| v4+v5 TTA fusion, min_tags=1 | 993 | 413 | 604 | 0.4513 | 0.4409 |
-| **v4+v5 TTA fusion, min_tags=2** | **996** | **373** | **601** | **0.4597** | **0.4505** |
+| R50-FPN, single view | 1048 | 567 | 559 | 0.4307 | 0.4133 |
+| R50-FPN + P2/P3 mask head, single view | 1058 | 560 | 549 | 0.4351 | 0.4194 |
+| R50-FPN + p3 + 4-view TTA | – | – | – | 0.4418 | 0.4288 |
+| R50-FPN-v2 + 4-view TTA | – | – | – | 0.4415 | 0.4319 |
+| Both models, 4-view TTA, min_tags=1 | 993 | 413 | 604 | 0.4513 | 0.4409 |
+| **Both models, 4-view TTA, min_tags=2** | **996** | **373** | **601** | **0.4597** | **0.4505** |
 | + empty-image fallback | – | – | – | 0.4606 | – |
 | + FP classifier (p ≥ 0.60) | 1034 | 416 | 565 | 0.4635 | 0.4546 |
 
@@ -207,7 +228,7 @@ is kept as a known-good cross-check of the package.
 - [results/README.md](results/README.md) — all metrics, file-by-file.
 - [docs/experiments.md](docs/experiments.md) — dataset statistics, ablations,
   error attribution, failed experiments, and the human-agreement analysis.
-- `results/submissions/submission_v4v5_tta_mt2_fb.csv` — reference best
+- `results/submissions/submission_best.csv` — reference best
   submission (1075 rows / 178 images).
 
 ## License and data
